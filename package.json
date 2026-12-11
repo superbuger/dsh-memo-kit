@@ -12,7 +12,8 @@
     ".": "./src/index.js",
     "./store": "./src/store.js",
     "./render": "./src/render.js",
-    "./curate": "./src/curate.js"
+    "./curate": "./src/curate.js",
+    "./plugin": "./plugin/index.js"
   },
   "bin": {
     "memokit": "bin/memokit.mjs"
@@ -25,7 +26,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test",
     "stats": "node bin/memokit.mjs stats"
   },
   "keywords": [
