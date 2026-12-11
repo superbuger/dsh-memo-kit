@@ -2,6 +2,25 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-12-11
+
+### 新增
+
+- **规则级候选沉淀**：`memokit candidates <文件|->`，纯规则从对话里挑出值得记的句子，`--save 1,3` 一键采纳。不调模型、不联网、不直接写入
+- **库 API**：`extractCandidates` / `toMemoryInput` / `suggestName` / `uniqueName`
+- **发布结构（方案 A）**：根包 `dsh-memo-kit` 声明 `dsh.bundle` 并依赖 `dsh-memo-kit-plugin`；插件包用 `peerDependencies` 反向指向内核，避免循环依赖
+- `docs/COMPARISON.md`：与 9 个同类插件的对比及数据口径
+- `docs/PUBLISHING.md`：发布与投稿清单
+
+### 修复
+
+- `memokit` 默认记忆根目录改为 `<DSH_HOME>/memo`，与插件实际写入位置一致（此前退回 `~/.dsh-memo`，默认跑 `stats` 会看到空库）
+- `npm test` 改为 `node --test`：Node 24 不再接受裸目录参数，旧写法会 `MODULE_NOT_FOUND`
+
+### 变更
+
+- 12 个候选沉淀用例，测试总数 49
+
 ## [0.1.0] - 2026-12-10
 
 首个可用版本。

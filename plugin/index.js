@@ -24,8 +24,9 @@ import {
   memoryGet,
   memorySave,
   memoryForget,
-} from '../src/index.js'
-import { GLOBAL_PROJECT, entryId } from '../src/schema.js'
+  GLOBAL_PROJECT,
+  entryId,
+} from 'dsh-memo-kit'
 
 export const name = 'dsh-memo-kit'
 

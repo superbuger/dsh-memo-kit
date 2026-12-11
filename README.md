@@ -47,6 +47,29 @@
 
 ---
 
+## 和同类插件比，它站在哪
+
+DSH 生态里记忆类插件有 600 多个。头部产品的共同点是**产品化**：面板、图谱、自动沉淀、多云 Provider。dsh-memo-kit 的选择相反——把内核做到最省上下文，其余留给你自己接。
+
+| | dsh-memo-kit | 头部记忆插件 |
+|---|---|---|
+| 每轮常驻注入 | 索引 1600 字符上限（实测 4 条 ≈ 290 字符 / 170 token） | 4–16 KiB |
+| 运行时依赖 | **0** | 数个到数十个 |
+| 写入与整理是否调模型 | **否**（零 token、离线、可复现） | 多数是 |
+| 冲突处理 | 只报告，由人裁决 | 多数自动合并 |
+| 界面 | 无（配置文件 + CLI） | 面板 / 图谱 / 注入审计 |
+| 自动沉淀 | 规则级候选（`memokit candidates`），一键采纳 | LLM 自动固化 |
+| 语义检索 | 无（词法 IDF × 衰减） | 向量 / 知识图谱 |
+| 跨设备 / 跨 Agent | 无（单机单库） | Git 同步、Provider 共享 |
+
+**它更适合**：长会话、token 敏感、看重数据可读可迁移、只需要记住少量关键事实。
+
+**它不适合**：要开箱即用的图形界面、要自动积累大量记忆、要跨设备共享。
+
+完整对比（9 个对照产品、数据口径与自测方法）：[docs/COMPARISON.md](docs/COMPARISON.md)。
+
+---
+
 ## 快速开始
 
 ### 装进 DSH
@@ -86,6 +109,8 @@ npx dsh-memo-kit list
 npx dsh-memo-kit index          # 看看模型到底会看到什么
 npx dsh-memo-kit find 装软件
 npx dsh-memo-kit check          # 重复 / 冲突 / 冷条目
+npx dsh-memo-kit candidates 会话.txt            # 规则级候选沉淀（不调模型）
+npx dsh-memo-kit candidates 会话.txt --save 1,3 # 采纳其中两条
 ```
 
 ### 作为库
@@ -248,6 +273,7 @@ revisionCount: 1
 
 - [x] 存储 / 检索 / 渲染 / 整理判定 / 冲突检测
 - [x] DSH 插件外壳（索引 + 召回 + 4 个工具）
+- [x] 规则级候选沉淀（`memokit candidates`，不调 LLM）
 - [ ] `pack` / `unpack` 迁移打包
 - [ ] 语义级冲突判断（可选，需要 LLM）
 - [ ] 索引增量缓存（上千条之后）

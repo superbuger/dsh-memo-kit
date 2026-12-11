@@ -28,6 +28,13 @@ export { tokenize, search } from './recall.js'
 export { findConflicts, findDuplicates, findCold, similarity } from './curate.js'
 export { renderIndex, renderRecall, estimateTokens } from './render.js'
 export { listEntries, loadState, saveState } from './store.js'
+export {
+  SIGNALS,
+  extractCandidates,
+  suggestName,
+  toMemoryInput,
+  uniqueName,
+} from './candidates.js'
 export * from './schema.js'
 
 /**

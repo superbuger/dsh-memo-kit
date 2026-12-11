@@ -1,0 +1,9 @@
+# dsh-memo-kit 的 bundle 层（根包）。
+#
+# 根包 dsh-memo-kit 依赖 dsh-memo-kit-plugin，两者一起装上以后，
+# 这个 patch 负责把插件挂进 profile。
+#
+# 只想要内核库（不要插件）时，直接装 dsh-memo-kit 并跳过本 patch 即可。
+- insert:
+    - id: dsh-memo-kit
+      name: dsh-memo-kit-plugin

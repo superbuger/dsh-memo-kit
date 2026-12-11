@@ -1,6 +1,6 @@
 {
   "name": "dsh-memo-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "给 DeepSeek Harness 的长期记忆内核：一条事实一个 markdown，注入只放内容，整理有代码、冲突由人拍板。",
   "type": "module",
   "license": "MIT",
@@ -22,9 +22,19 @@
     "src",
     "bin",
     "plugin",
+    "cordis.patch.yml",
     "README.md",
     "LICENSE"
   ],
+  "dependencies": {
+    "dsh-memo-kit-plugin": "^0.2.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "scripts": {
     "test": "node --test",
     "stats": "node bin/memokit.mjs stats"

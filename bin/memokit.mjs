@@ -7,16 +7,22 @@
  *   memokit find  <关键词>
  *   memokit get   <名称>
  *   memokit check [--project NAME]
+ *   memokit candidates [文件|-] [--save 1,3]   ← 规则级候选沉淀（不调模型）
  *   memokit archive <名称> [--project NAME]
  */
 
+import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
+  extractCandidates,
   memoryFind,
   memoryForget,
   memoryGet,
   memoryReport,
+  memorySave,
+  toMemoryInput,
+  uniqueName,
   listEntries,
   loadState,
   oneLine,
@@ -31,7 +37,12 @@ function option(name, fallback) {
   return at === -1 ? fallback : argv[at + 1]
 }
 
-const root = option('root', process.env.DSH_MEMO_ROOT || join(homedir(), '.dsh-memo'))
+/**
+ * 默认根目录必须和插件一致：插件写 <DSH_HOME>/memo，
+ * 这里若退回 ~/.dsh-memo，默认跑 stats 会看到一片空。
+ */
+const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh')
+const root = option('root', process.env.DSH_MEMO_ROOT || join(dshHome, 'memo'))
 const explicitProject = option('project', null)
 
 /**
@@ -149,8 +160,75 @@ try {
       print(`— ${budget.chars} 字符 ≈ ${budget.estTokens} token，共 ${budget.items} 条`)
       break
     }
+    case 'candidates': {
+      const source = positional[0]
+      let text = ''
+      if (source && source !== '-') {
+        if (!existsSync(source)) {
+          print(`找不到文件：${source}`)
+          process.exitCode = 1
+          break
+        }
+        text = readFileSync(source, 'utf8')
+      } else if (!process.stdin.isTTY) {
+        text = readFileSync(0, 'utf8')
+      } else {
+        print('用法：memokit candidates <文件|-> [--limit N] [--save 1,3] [--min-score N]')
+        print('  例：memokit candidates chat.txt --save 1,3')
+        print('      Get-Content chat.txt | memokit candidates -')
+        process.exitCode = 1
+        break
+      }
+
+      const entries = listEntries(root)
+      const { candidates, skipped } = extractCandidates(text, {
+        entries,
+        limit: Number(option('limit', 12)),
+        minScore: Number(option('min-score', 3)),
+      })
+      if (!candidates.length) {
+        print('没有值得沉淀的句子。')
+        print(`（跳过：噪声 ${skipped.noise} · 太短 ${skipped.short} · 提问 ${skipped.question} · 已记过 ${skipped.duplicate} · 无信号 ${skipped.lowScore}）`)
+        break
+      }
+
+      print(`候选 ${candidates.length} 条（项目：${project}）：`)
+      candidates.forEach((item, index) => {
+        print('')
+        print(`${index + 1}. [${item.type}] ${item.text}`)
+        print(`   ${item.score} 分 · ${item.reasons.join(' / ')}`)
+      })
+      print('')
+      print(`（跳过：噪声 ${skipped.noise} · 太短 ${skipped.short} · 提问 ${skipped.question} · 已记过 ${skipped.duplicate} · 无信号 ${skipped.lowScore}）`)
+
+      const save = option('save', null)
+      if (save) {
+        const picked = String(save)
+          .split(',')
+          .map((n) => Number(String(n).trim()))
+          .filter((n) => Number.isInteger(n) && n >= 1 && n <= candidates.length)
+        if (!picked.length) {
+          print('--save 没有选中任何候选（编号从 1 开始）')
+          process.exitCode = 1
+          break
+        }
+        const scoped = entries.filter((e) => e.project === project)
+        const names = new Set(scoped.map((e) => e.name))
+        for (const index of picked) {
+          const item = candidates[index - 1]
+          const name = uniqueName(toMemoryInput(item, { project }).name, names)
+          names.add(name)
+          memorySave(root, toMemoryInput(item, { project, name }))
+          print(`✔ 已保存：${project}/${name}`)
+        }
+      } else {
+        print('')
+        print('采纳：加 --save 1,3 保存对应编号（不保存则什么都不写）')
+      }
+      break
+    }
     default:
-      print('用法：memokit <stats|list|find|get|check|index|archive> [参数] [--root DIR] [--project NAME]')
+      print('用法：memokit <stats|list|find|get|check|index|candidates|archive> [参数] [--root DIR] [--project NAME]')
       process.exitCode = 1
   }
 } catch (error) {
