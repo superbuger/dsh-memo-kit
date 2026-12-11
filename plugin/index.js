@@ -13,7 +13,16 @@
 import { basename, join } from 'node:path'
 import { homedir } from 'node:os'
 import { appendFileSync } from 'node:fs'
-import {
+
+/**
+ * 内核从哪来，分两种情况：
+ *   - 发布后：插件被装在 node_modules 里，`dsh-memo-kit` 是 peer 依赖，能正常解析；
+ *   - 仓库内：CI 与全新克隆没有 node_modules，解析失败就退回相对路径 ../src。
+ *
+ * 用动态 import + 回退，是为了让「仓库里跑测试」和「npm 装好之后运行」共用同一份代码。
+ */
+const kernel = await import('dsh-memo-kit').catch(() => import('../src/index.js'))
+const {
   ensureStore,
   listEntries,
   loadState,
@@ -26,7 +35,7 @@ import {
   memoryForget,
   GLOBAL_PROJECT,
   entryId,
-} from 'dsh-memo-kit'
+} = kernel
 
 export const name = 'dsh-memo-kit'
 
