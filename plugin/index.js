@@ -42,10 +42,17 @@ const INDEX_TTL_MS = 2000
 const STATE_TTL_MS = 30_000
 const FLUSH_DELAY_MS = 5000
 
-/** 把会话工作目录映射成项目名；拿不到就当全局。 */
+/**
+ * 把会话工作目录映射成项目名；拿不到就当全局。
+ *
+ * 先把反斜杠统一成正斜杠再取 basename。原因：POSIX 的 path.basename 不把
+ * `\` 当分隔符，`D:\Projects\acme` 会整串返回；而 Windows 两种都认。
+ * 不统一的话，同一份代码在 Windows 上对、在 Linux 上错。
+ */
 export function projectOf(cwd) {
   if (!cwd || typeof cwd !== 'string') return GLOBAL_PROJECT
-  const base = basename(cwd.replace(/[\\/]+$/, ''))
+  const normalized = cwd.replace(/\\/g, '/').replace(/\/+$/, '')
+  const base = basename(normalized)
   if (!base) return GLOBAL_PROJECT
   return base
 }
