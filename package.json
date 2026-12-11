@@ -1,0 +1,52 @@
+{
+  "name": "dsh-memo-kit",
+  "version": "0.1.0",
+  "description": "给 DeepSeek Harness 的长期记忆内核：一条事实一个 markdown，注入只放内容，整理有代码、冲突由人拍板。",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./store": "./src/store.js",
+    "./render": "./src/render.js",
+    "./curate": "./src/curate.js"
+  },
+  "bin": {
+    "memokit": "bin/memokit.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "plugin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "stats": "node bin/memokit.mjs stats"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-memory",
+    "memory",
+    "long-term-memory",
+    "agent-memory",
+    "markdown",
+    "context-engineering",
+    "llm"
+  ],
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/superbuger/dsh-memo-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/superbuger/dsh-memo-kit/issues"
+  },
+  "homepage": "https://github.com/superbuger/dsh-memo-kit#readme"
+}

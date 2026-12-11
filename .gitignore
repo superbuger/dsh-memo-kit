@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.meta/
+.DS_Store
+Thumbs.db
+
+# 私有词表：本地泄漏检查用，不提交
+.leakwords

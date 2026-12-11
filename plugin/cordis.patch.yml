@@ -1,0 +1,8 @@
+# dsh-memo-kit 的 bundle 层：把插件挂进 profile。
+#
+# 记忆库默认落在 <DSH_HOME>/memo；要改路径就在 config 里给 root。
+# 其余可调项都有代码默认值，不写也能跑：
+#   maxItems / maxChars / recallTopK / recallMaxChars / minRelevance / debug
+- insert:
+    - id: dsh-memo-kit
+      name: dsh-memo-kit-plugin

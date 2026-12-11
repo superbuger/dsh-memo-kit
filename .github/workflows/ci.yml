@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # 夹具里一旦混进本机路径/真实业务名，这里会直接失败
+      - name: Leak check
+        run: node scripts/check-leaks.mjs
+
+      - name: Run tests
+        run: node --test
+
+      - name: Smoke test the CLI
+        run: node bin/memokit.mjs stats --root "${{ runner.temp }}/memo-smoke"

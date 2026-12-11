@@ -1,0 +1,4 @@
+#!/bin/sh
+# 提交前跑一遍泄漏检查。
+# 启用：git config core.hooksPath .githooks
+node scripts/check-leaks.mjs --staged
