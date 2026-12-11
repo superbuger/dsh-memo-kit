@@ -12,7 +12,7 @@
 | 市场投稿文件 | ✅ `contrib/awesome-dsh-plugin.yml` |
 | **打包方案 A** | ✅ 已完成改造（见下） |
 | 规则级候选沉淀 | ✅ 已实现（`memokit candidates`） |
-| npm 发布 | ✅ **已发布 0.2.1**（`dsh-memo-kit` + `dsh-memo-kit-plugin`） |
+| **Trusted Publishing 自动发布** | ✅ 已配好并验证（`v0.2.3` 由 CI 发布成功） |
 | 仓库创建满 1 天 | ⏳ 2026-12-11 建仓 → 最早 **2026-12-12** 投稿 |
 
 ---
@@ -54,6 +54,12 @@
 | Repository | `dsh-memo-kit` |
 | Workflow filename | `release.yml` |
 | Environment | 留空 |
+
+⚠️ **最容易漏的一步**：配好之后还要在同一个表单底部勾选 **Allowed actions → Allow npm publish**。
+
+默认情况下 `npm stage publish` 是强制开启的，而**直接发布必须额外勾选**；不勾的话 CI 只会把包放进暂存区，永远不上线（页面顶部会显示 `Permissions: npm stage publish`）。建议同时勾上 **Allow npm dist-tag**，以便必要时修正 `latest`。
+
+配置完成后状态是 `Pending validation`，需要在提示的期限内成功发布一次才会转为已验证。
 
 ### 之后的发版流程
 
