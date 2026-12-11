@@ -58,10 +58,11 @@ jobs:
         run: npm publish --access public --provenance
 
       - name: 等待插件包上线
-        run: node scripts/wait-for-publish.mjs dsh-memo-kit-plugin "$(node -p 'require(\"./plugin/package.json\").version')"
+        working-directory: plugin
+        run: node ../scripts/wait-for-publish.mjs dsh-memo-kit-plugin "$(node -p 'require("./package.json").version')"
 
       - name: Publish dsh-memo-kit
         run: npm publish --access public --provenance
 
       - name: 等待内核包上线
-        run: node scripts/wait-for-publish.mjs dsh-memo-kit "$(node -p 'require(\"./package.json\").version')"
+        run: node scripts/wait-for-publish.mjs dsh-memo-kit "$(node -p 'require("./package.json").version')"
