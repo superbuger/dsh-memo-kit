@@ -1,6 +1,6 @@
 {
   "name": "dsh-memo-kit-plugin",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "dsh-memo-kit 的 DeepSeek Harness 插件外壳：常驻索引 + 每轮召回 + 四个记忆工具。",
   "type": "module",
   "main": "index.js",
