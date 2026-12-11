@@ -12,8 +12,8 @@
 | 市场投稿文件 | ✅ `contrib/awesome-dsh-plugin.yml` |
 | **打包方案 A** | ✅ 已完成改造（见下） |
 | 规则级候选沉淀 | ✅ 已实现（`memokit candidates`） |
+| npm 发布 | ✅ **已发布 0.2.1**（`dsh-memo-kit` + `dsh-memo-kit-plugin`） |
 | 仓库创建满 1 天 | ⏳ 2026-12-11 建仓 → 最早 **2026-12-12** 投稿 |
-| npm 发布 | ⏳ 需要先登录 |
 
 ---
 

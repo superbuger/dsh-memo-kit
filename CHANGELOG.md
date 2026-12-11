@@ -2,7 +2,9 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [0.2.0] - 2026-12-11
+## [0.2.1] - 2026-12-11
+
+> npm 上同时存在 0.2.0 与 0.2.1，两者内容相同。0.2.0 发布时 registry 返回 `PUT 202` 后延迟约 80 秒才生效（[npm/cli#9889](https://github.com/npm/cli/issues/9889) 的同款现象），期间重发同版本会得到 409，因此以 0.2.1 作为正式版本。
 
 ### 新增
 
