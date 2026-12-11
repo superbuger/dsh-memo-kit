@@ -35,6 +35,53 @@
 
 ---
 
+## 自动发布（Trusted Publishing，推荐）
+
+配好之后**不需要任何 token**：打 tag 就发布，也无需创建或撤销密钥。
+
+### 一次性配置（每个包各做一次）
+
+打开包的设置页：
+
+- https://www.npmjs.com/package/dsh-memo-kit/access
+- https://www.npmjs.com/package/dsh-memo-kit-plugin/access
+
+找到 **Trusted Publisher** → **Add** → 选 **GitHub**，填：
+
+| 字段 | 值 |
+|---|---|
+| Organization or user | `superbuger` |
+| Repository | `dsh-memo-kit` |
+| Workflow filename | `release.yml` |
+| Environment | 留空 |
+
+### 之后的发版流程
+
+```bash
+# 1. 两个 package.json 版本号改成同一个
+# 2. 提交
+git commit -am "chore: release v0.2.2"
+git push
+# 3. 打 tag 并推送 —— 触发发布
+git tag v0.2.2
+git push origin v0.2.2
+```
+
+流水线 `.github/workflows/release.yml` 会依次执行：
+
+1. 版本一致性检查（根包 / 插件包 / tag 三者必须一致，依赖范围必须覆盖插件版本）
+2. 脱敏检查 + 测试
+3. 发布插件包 → **等待它真正上线**（`scripts/wait-for-publish.mjs`）
+4. 发布内核包 → 等待上线
+
+第 3 步的「等待」是为了绕开 npm 的传播延迟（实测约 80 秒，见 npm/cli#9889）：不等的话，内核包可能先上线，而它依赖的插件包还查不到。
+
+发布成功后会带 **provenance 证明**（可验证来源），这是 Trusted Publishing 的附带好处。
+
+> 本地手动发布仍然可用（需要一次性 token），但不是必须的。
+
+---
+
 ## 第 1 步：npm 登录（需要你操作一次）
 
 登录是**交互式**的，必须在终端里由你完成；登录态写入用户级 `~/.npmrc`，之后我可以直接用。

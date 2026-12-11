@@ -1,0 +1,67 @@
+name: release
+
+# 打 tag 自动发布到 npm，使用 Trusted Publishing（OIDC）。
+# 不需要 NPM_TOKEN，也没有任何长期密钥需要创建或撤销。
+#
+# 触发：git tag v0.2.2 && git push origin v0.2.2
+# 前置：npm 两个包的 Settings → Trusted Publisher 指向本仓库的 release.yml
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC：Trusted Publishing 的必需项
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing 需要 npm >= 11.5.1
+      - name: Upgrade npm
+        run: npm install -g npm@latest
+
+      - name: 版本一致性检查
+        run: |
+          node -e '
+            const fs = require("fs");
+            const root = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const plug = JSON.parse(fs.readFileSync("plugin/package.json", "utf8"));
+            const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            const fails = [];
+            if (root.version !== plug.version) fails.push(`根包 ${root.version} ≠ 插件包 ${plug.version}`);
+            if (tag && tag !== root.version) fails.push(`tag ${tag} ≠ package.json ${root.version}`);
+            const dep = root.dependencies["dsh-memo-kit-plugin"] || "";
+            if (!dep.includes(plug.version)) fails.push(`依赖范围 ${dep} 不覆盖插件版本 ${plug.version}`);
+            if (fails.length) { console.error(fails.join("\n")); process.exit(1); }
+            console.log(`✔ 版本一致：${root.version}`);
+          '
+
+      - name: 脱敏检查
+        run: node scripts/check-leaks.mjs
+
+      - name: 测试
+        run: node --test
+
+      # 先发插件包，等它真正上线，再发依赖它的内核包。
+      - name: Publish dsh-memo-kit-plugin
+        working-directory: plugin
+        run: npm publish --access public --provenance
+
+      - name: 等待插件包上线
+        run: node scripts/wait-for-publish.mjs dsh-memo-kit-plugin "$(node -p 'require(\"./plugin/package.json\").version')"
+
+      - name: Publish dsh-memo-kit
+        run: npm publish --access public --provenance
+
+      - name: 等待内核包上线
+        run: node scripts/wait-for-publish.mjs dsh-memo-kit "$(node -p 'require(\"./package.json\").version')"
