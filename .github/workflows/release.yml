@@ -42,6 +42,10 @@ jobs:
             if (tag && tag !== root.version) fails.push(`tag ${tag} ≠ package.json ${root.version}`);
             const dep = root.dependencies["dsh-memo-kit-plugin"] || "";
             if (!dep.includes(plug.version)) fails.push(`依赖范围 ${dep} 不覆盖插件版本 ${plug.version}`);
+            // 插件的 peer 必须覆盖内核版本：不匹配时 npm 会为满足旧 peer 再装一份旧内核，
+            // 导致插件被嵌进子目录、顶层解析不到（0.3.0 踩过）。
+            const peer = (plug.peerDependencies || {})["dsh-memo-kit"] || "";
+            if (!peer.includes(root.version)) fails.push(`插件 peer ${peer} 不覆盖内核版本 ${root.version}`);
             if (fails.length) { console.error(fails.join("\n")); process.exit(1); }
             console.log(`✔ 版本一致：${root.version}`);
           '
