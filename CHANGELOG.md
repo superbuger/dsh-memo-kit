@@ -2,6 +2,21 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.1] - 2026-12-13
+
+### 修复
+
+- **依赖成环**：插件包的 `peerDependencies` 里内核版本范围没有随版本升级同步（停在 `^0.2.0`），
+  导致 npm 为满足旧 peer 额外安装一份 `dsh-memo-kit@0.2.3`，插件被嵌进子目录，
+  顶层 `import 'dsh-memo-kit-plugin'` 解析失败。现在两处范围同步为 `^0.3.1`。
+
+### 新增
+
+- `scripts/bump-version.mjs`：一条命令同步版本号与两处依赖范围
+- 发布流水线新增校验：插件 peer 范围必须覆盖内核版本，否则拒绝发布
+
+> 0.3.0 的 pack/unpack 功能本身正常，仅安装结构有问题，建议使用 0.3.1。
+
 ## [0.3.0] - 2026-12-13
 
 ### 新增
