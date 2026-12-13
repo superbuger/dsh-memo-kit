@@ -2,6 +2,19 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-13
+
+### 新增
+
+- **`memokit pack`**：把整个记忆库导出成单个 JSON（含归档条目与召回统计），零依赖、可读可 diff
+- **`memokit unpack`**：从导出文件恢复，支持 `--mode skip|overwrite|newer` 与 `--dry-run` 预演
+- 库 API：`packToFile` / `packToJson` / `readPack` / `unpackFromFile`
+- 恢复时保留原始时间戳与修订历史；归档条目落回 `archive/`，保持目录语义一致
+
+### 说明
+
+- 迁移走直接写文件，不触发修订逻辑——迁移要的是「原样搬过去」，不是在目标机上再改一次
+
 ## [0.2.3] - 2026-12-11
 
 ### 变更

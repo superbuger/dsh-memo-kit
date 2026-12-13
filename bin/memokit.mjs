@@ -8,6 +8,8 @@
  *   memokit get   <名称>
  *   memokit check [--project NAME]
  *   memokit candidates [文件|-] [--save 1,3]   ← 规则级候选沉淀（不调模型）
+ *   memokit pack [--out 文件]                 ← 导出整个记忆库
+ *   memokit unpack <文件> [--mode ...]         ← 从导出文件恢复
  *   memokit archive <名称> [--project NAME]
  */
 
@@ -21,8 +23,10 @@ import {
   memoryGet,
   memoryReport,
   memorySave,
+  packToFile,
   toMemoryInput,
   uniqueName,
+  unpackFromFile,
   listEntries,
   loadState,
   oneLine,
@@ -227,8 +231,34 @@ try {
       }
       break
     }
+    case 'pack': {
+      const out = option('out', join(process.cwd(), `memo-pack-${new Date().toISOString().slice(0, 10)}.json`))
+      const r = packToFile(root, out)
+      print(`已导出 ${r.entries} 条记忆（其中归档 ${r.archived} 条）`)
+      print(`→ ${r.path}`)
+      print(`大小 ${(r.bytes / 1024).toFixed(1)} KB`)
+      break
+    }
+    case 'unpack': {
+      const file = positional[0]
+      if (!file) {
+        print('用法：memokit unpack <pack文件> [--mode skip|overwrite|newer] [--dry-run]')
+        process.exitCode = 1
+        break
+      }
+      if (!existsSync(file)) {
+        print(`找不到文件：${file}`)
+        process.exitCode = 1
+        break
+      }
+      const dry = argv.includes('--dry-run')
+      const r = unpackFromFile(root, file, { mode: option('mode', 'skip'), dryRun: dry })
+      print(`${dry ? '[预演，未写盘] ' : ''}新增 ${r.added} · 覆盖 ${r.overwritten} · 跳过 ${r.skipped} · 无效 ${r.invalid}（mode=${r.mode}）`)
+      if (r.skipped && !dry) print('提示：跳过的条目目标库中已存在，需要覆盖请加 --mode overwrite')
+      break
+    }
     default:
-      print('用法：memokit <stats|list|find|get|check|index|candidates|archive> [参数] [--root DIR] [--project NAME]')
+      print('用法：memokit <stats|list|find|get|check|index|candidates|pack|unpack|archive> [参数] [--root DIR] [--project NAME]')
       process.exitCode = 1
   }
 } catch (error) {

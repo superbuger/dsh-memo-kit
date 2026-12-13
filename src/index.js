@@ -28,6 +28,7 @@ export { tokenize, search } from './recall.js'
 export { findConflicts, findDuplicates, findCold, similarity } from './curate.js'
 export { renderIndex, renderRecall, estimateTokens } from './render.js'
 export { listEntries, loadState, saveState } from './store.js'
+export { PACK_FORMAT, PACK_VERSION, packToFile, packToJson, readPack, unpackFromFile } from './pack.js'
 export {
   SIGNALS,
   extractCandidates,

@@ -111,6 +111,8 @@ npx dsh-memo-kit find 装软件
 npx dsh-memo-kit check          # 重复 / 冲突 / 冷条目
 npx dsh-memo-kit candidates 会话.txt            # 规则级候选沉淀（不调模型）
 npx dsh-memo-kit candidates 会话.txt --save 1,3 # 采纳其中两条
+npx dsh-memo-kit pack --out memo.json          # 导出整个记忆库
+npx dsh-memo-kit unpack memo.json --dry-run    # 从导出文件恢复（先预演）
 ```
 
 ### 作为库
@@ -274,7 +276,7 @@ revisionCount: 1
 - [x] 存储 / 检索 / 渲染 / 整理判定 / 冲突检测
 - [x] DSH 插件外壳（索引 + 召回 + 4 个工具）
 - [x] 规则级候选沉淀（`memokit candidates`，不调 LLM）
-- [ ] `pack` / `unpack` 迁移打包
+- [x] `pack` / `unpack` 迁移打包
 - [ ] 语义级冲突判断（可选，需要 LLM）
 - [ ] 索引增量缓存（上千条之后）
 - [ ] 可选的设置面板（现在只能改配置文件）
